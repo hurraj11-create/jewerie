@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEWERIE鑑定 by りえ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 20% 15%,#1a0a28,#07050f 55%,#0b0816);color:#e8e0f0;font-family:Georgia,'Noto Serif JP',serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;position:relative;overflow-x:hidden;}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes glowPulse{0%,100%{opacity:0.3}50%{opacity:0.8}}
+@keyframes starPulse{0%,100%{opacity:0.2;transform:scale(0.8)}50%{opacity:0.6;transform:scale(1.2)}}
+.gold-text{background:linear-gradient(90deg,#c8941a,#f5e394,#d4af37,#f5e394,#c8941a);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;}
+.card{background:linear-gradient(145deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01));border:1px solid rgba(212,175,55,0.22);border-radius:24px;padding:36px 28px;max-width:500px;width:100%;backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,0.5);animation:fadeUp 0.7s ease;position:relative;z-index:1;}
+.step{display:none}.step.active{display:block}
+input{background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:12px 14px;color:#e8e0f0;font-size:14px;outline:none;font-family:inherit;width:100%;}
+input::placeholder{color:#443344}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.btn-gold{background:linear-gradient(135deg,#b8840a,#e8c030,#b8840a);background-size:200% auto;border:none;border-radius:28px;padding:13px 36px;color:#0a0a0f;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:inherit;box-shadow:0 4px 24px rgba(212,175,55,0.4);animation:shimmer 2.5s linear infinite;width:100%;margin-top:8px;}
+.btn-ghost{background:none;border:1px solid rgba(212,175,55,0.3);border-radius:20px;padding:8px 22px;color:#a08040;font-size:11px;cursor:pointer;font-family:inherit;}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0}
+.divider::before{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.3))}
+.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0.3),transparent)}
+.tag{font-size:10px;border:1px solid rgba(212,175,55,0.3);border-radius:20px;padding:3px 12px;color:#a08040}
+.sc{background:rgba(255,255,255,0.025);border-radius:12px;padding:13px 16px;margin-bottom:10px}
+.error{color:#ff7777;font-size:12px;text-align:center;margin:8px 0;display:none}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:20px}
+.dots span{width:6px;height:6px;border-radius:50%;background:#a08040;display:inline-block;animation:starPulse 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:0.3s}.dots span:nth-child(3){animation-delay:0.6s}
+.talent-list{list-style:none;padding:0;margin:0}
+.talent-list li{font-size:12px;color:#c0b0d0;line-height:1.9;padding:6px 0 6px 16px;border-bottom:1px solid rgba(255,255,255,0.04);position:relative}
+.talent-list li::before{content:'✦';position:absolute;left:0;color:#d4af37;font-size:9px;top:8px}
+.talent-list li:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- INTRO -->
+<div id="step-intro" class="step active card" style="text-align:center">
+  <div style="font-size:9px;letter-spacing:6px;color:#806030;margin-bottom:10px">ORIGINAL READING by りえ</div>
+  <h1 class="gold-text" style="font-size:38px;font-family:'Cormorant Garamond',serif;letter-spacing:4px;margin-bottom:2px">JEWERIE</h1>
+  <div style="font-size:10px;color:#806030;letter-spacing:5px;margin-bottom:24px">鑑　　定</div>
+  <div id="intro-gem" style="margin:0 auto 24px"></div>
+  <p style="font-size:13px;color:#c8b8d8;line-height:2.2;margin-bottom:8px">宝石の原石のように<br>キラキラ輝いた<br><span class="gold-text" style="font-size:16px;font-weight:600">あなたの才能を発掘します</span></p>
+  <p style="font-size:11px;color:#665566;margin-bottom:28px;line-height:1.8">生年月日から<br>あなたの守護宝石を鑑定</p>
+  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:28px">
+    <span class="tag">💎 サファイア</span><span class="tag">✨ オパール</span><span class="tag">🌸 パール</span>
+    <span class="tag">🌹 ローズクォーツ</span><span class="tag">💜 アメジスト</span><span class="tag">❤️ ルビー</span>
+  </div>
+  <button class="btn-gold" onclick="showStep('form')">✦ 無料で鑑定する</button>
+</div>
+
+<!-- FORM -->
+<div id="step-form" class="step card">
+  <div style="text-align:center;margin-bottom:28px">
+    <div class="gold-text" style="font-size:20px;font-family:'Cormorant Garamond',serif;letter-spacing:3px">JEWERIE 鑑定</div>
+    <p style="font-size:11px;color:#665566;margin-top:6px">生年月日を入力してください</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div>
+      <label style="font-size:10px;color:#a08040;letter-spacing:2px;display:block;margin-bottom:7px">お名前</label>
+      <input id="inp-name" placeholder="例：さくら">
+    </div>
+    <div>
+      <label style="font-size:10px;color:#a08040;letter-spacing:2px;display:block;margin-bottom:7px">生年月日</label>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
+        <input id="inp-year" type="number" placeholder="西暦（例：1990）" min="1924" max="2025">
+        <input id="inp-month" type="number" placeholder="月" min="1" max="12" style="text-align:center">
+        <input id="inp-day" type="number" placeholder="日" min="1" max="31" style="text-align:center">
+      </div>
+      <p style="font-size:10px;color:#554455;margin-top:5px">1924〜2025年対応</p>
+    </div>
+    <div id="form-error" class="error"></div>
+    <button class="btn-gold" onclick="startReading()">✦ 原石を発掘する</button>
+    <button class="btn-ghost" onclick="showStep('intro')" style="display:block;margin:0 auto">← 戻る</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="step-loading" class="step card" style="text-align:center">
+  <div id="loading-gem" style="margin:0 auto 20px"></div>
+  <p class="gold-text" id="load-msg" style="font-size:14px;letter-spacing:2px">✦ 原石を探しています...</p>
+  <p style="font-size:11px;color:#554455;margin-top:8px">あなただけの鑑定書を作成中...</p>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- RESULT -->
+<div id="step-result" class="step card" style="max-width:540px;padding:32px 24px">
+  <div id="result-content"></div>
+</div>
+
+<script>
+// TABLE_A: 各年・各月の基数（表の列順：1月〜12月）
+// 計算式：星数 = 基数 + 日にち　60を超えたら-60、0以下なら+60
+const TABLE_A={
+  1924:[15,46,15,46,16,47,17,48,19,49,20,50],
+  1925:[21,52,20,51,21,52,22,53,24,54,25,55],
+  1926:[26,57,25,56,26,57,27,58,29,59,30,0],
+  1927:[31,2,30,1,31,2,32,3,34,4,35,5],
+  1928:[36,7,36,7,37,8,38,9,40,10,41,11],
+  1929:[42,13,41,12,42,13,43,14,45,15,46,16],
+  1930:[47,18,46,17,47,18,48,19,50,20,51,21],
+  1931:[52,23,51,22,52,23,53,24,55,25,56,26],
+  1932:[57,28,57,28,58,29,59,30,1,31,2,32],
+  1933:[3,34,2,33,3,34,4,35,6,36,7,37],
+  1934:[8,39,7,38,8,39,9,40,11,41,12,42],
+  1935:[13,44,12,43,13,44,14,45,16,46,17,47],
+  1936:[18,49,18,49,19,50,20,51,22,52,23,53],
+  1937:[24,55,23,54,24,55,25,56,27,57,28,58],
+  1938:[29,0,28,59,29,0,30,1,32,2,33,3],
+  1939:[34,5,33,4,34,5,35,6,37,7,38,8],
+  1940:[39,10,39,10,40,11,41,12,43,13,44,14],
+  1941:[45,16,44,15,45,16,46,17,48,18,49,19],
+  1942:[50,21,49,20,50,21,51,22,53,23,54,24],
+  1943:[55,26,54,25,55,26,56,27,58,28,59,29],
+  1944:[0,31,0,31,1,32,2,33,4,34,5,35],
+  1945:[6,37,5,36,6,37,7,38,9,39,10,40],
+  1946:[11,42,10,41,11,42,12,43,14,44,15,45],
+  1947:[16,47,15,46,16,47,17,48,19,49,20,50],
+  1948:[21,52,21,52,22,53,23,54,25,55,26,56],
+  1949:[27,58,26,57,27,58,28,59,30,0,31,1],
+  1950:[32,3,31,2,32,3,33,4,35,5,36,6],
+  1951:[37,8,36,7,37,8,38,9,40,10,41,11],
+  1952:[42,13,42,13,43,14,44,15,46,16,47,17],
+  1953:[48,19,47,18,48,19,49,20,51,21,52,22],
+  1954:[53,24,52,23,53,24,54,25,56,26,57,27],
+  1955:[58,29,57,28,58,29,59,30,1,31,2,32],
+  1956:[3,34,3,34,4,35,5,36,7,37,8,38],
+  1957:[9,40,8,39,9,40,10,41,12,42,13,43],
+  1958:[14,45,13,44,14,45,15,46,17,47,18,48],
+  1959:[19,50,18,49,19,50,20,51,22,52,23,53],
+  1960:[24,55,24,55,25,56,26,57,28,58,29,59],
+  1961:[30,1,29,0,30,1,31,2,33,3,34,4],
+  1962:[35,6,34,5,35,6,36,7,38,8,39,9],
+  1963:[40,11,39,10,40,11,41,12,43,13,44,14],
+  1964:[45,16,45,16,46,17,47,18,49,19,50,20],
+  1965:[51,22,50,21,51,22,52,23,54,24,55,25],
+  1966:[56,27,55,26,56,27,57,28,59,29,0,30],
+  1967:[1,32,0,31,1,32,2,33,4,34,5,35],
+  1968:[6,37,6,37,7,38,8,39,10,40,11,41],
+  1969:[12,43,11,42,12,43,13,44,15,45,16,46],
+  1970:[17,48,16,47,17,48,18,49,20,50,21,51],
+  1971:[22,53,21,52,22,53,23,54,25,55,26,56],
+  1972:[27,58,27,58,28,59,29,0,31,1,32,2],
+  1973:[33,4,32,3,33,4,34,5,36,6,37,7],
+  1974:[38,9,37,8,38,9,39,10,41,11,42,12],
+  1975:[43,14,42,13,43,14,44,15,46,16,47,17],
+  1976:[48,19,48,19,49,20,50,21,52,22,53,23],
+  1977:[54,25,53,24,54,25,55,26,57,27,58,28],
+  1978:[59,30,58,29,59,30,0,31,2,32,3,33],
+  1979:[4,35,3,34,4,35,5,36,7,37,8,38],
+  1980:[9,40,9,40,10,11,11,42,13,43,14,44],
+  1981:[15,46,14,45,15,46,16,47,18,48,19,49],
+  1982:[20,51,19,50,20,51,21,52,23,53,24,54],
+  1983:[25,56,24,55,25,56,26,57,28,58,29,59],
+  1984:[30,1,30,1,31,2,32,3,34,4,35,5],
+  1985:[36,7,35,6,36,7,37,8,39,9,40,10],
+  1986:[41,12,40,11,41,12,42,13,44,14,45,15],
+  1987:[46,17,45,16,46,17,47,18,49,19,50,20],
+  1988:[51,22,51,22,52,23,53,24,55,25,56,26],
+  1989:[57,28,56,27,57,28,58,29,29,30,1,31],
+  1990:[2,33,1,32,2,33,3,34,5,35,6,36],
+  1991:[7,38,6,37,7,38,8,39,10,40,11,41],
+  1992:[12,43,12,43,13,44,14,45,16,46,17,47],
+  1993:[18,49,17,48,18,49,19,50,21,51,22,52],
+  1994:[23,54,22,53,23,54,24,55,26,56,27,57],
+  1995:[28,59,27,58,28,59,29,0,31,1,32,2],
+  1996:[33,4,33,4,34,35,35,6,37,7,38,8],
+  1997:[39,10,38,9,39,10,40,11,42,12,43,13],
+  1998:[44,15,43,14,44,45,45,16,47,17,48,18],
+  1999:[49,20,48,19,49,50,50,21,52,22,53,23],
+  2000:[54,25,54,25,55,26,56,27,58,28,59,29],
+  2001:[0,31,59,30,0,31,1,32,3,33,4,34],
+  2002:[5,36,4,35,5,6,6,37,8,38,9,39],
+  2003:[10,41,9,40,10,41,11,42,13,43,14,44],
+  2004:[15,46,15,46,16,47,17,48,19,49,20,50],
+  2005:[21,52,20,51,21,52,22,53,24,54,25,55],
+  2006:[26,57,25,56,26,57,27,58,29,59,30,0],
+  2007:[31,2,30,1,31,32,32,3,34,4,35,5],
+  2008:[36,7,36,7,37,38,38,9,40,10,41,11],
+  2009:[42,13,41,12,42,43,43,14,45,15,46,16],
+  2010:[47,18,46,17,47,48,48,19,50,20,51,21],
+  2011:[52,23,51,22,52,53,53,24,55,25,56,26],
+  2012:[57,28,57,28,58,59,59,30,1,31,2,32],
+  2013:[3,34,2,33,3,34,4,35,6,36,7,37],
+  2014:[8,39,7,38,8,39,9,40,11,41,12,42],
+  2015:[13,44,12,43,13,44,14,45,16,46,17,47],
+  2016:[18,49,18,49,19,50,20,51,22,52,23,53],
+  2017:[24,55,23,54,24,55,25,56,27,57,28,58],
+  2018:[29,0,28,59,29,0,30,1,32,2,33,3],
+  2019:[34,5,33,4,34,35,35,6,37,7,38,8],
+  2020:[39,10,39,10,40,41,41,12,43,13,44,14],
+  2021:[45,16,44,15,45,46,46,17,48,18,49,19],
+  2022:[50,21,49,20,50,51,51,22,53,23,54,24],
+  2023:[55,26,54,25,55,56,56,27,58,28,59,29],
+  2024:[0,31,0,31,1,32,2,33,4,34,5,35],
+  2025:[6,37,5,36,6,37,7,38,9,39,10,40]
+};
+
+const TYPES=[
+  // 1〜10 サファイア
+  {r:[1,10], name:"サファイア", emoji:"💎", color:"#5599ee", glow:"#88bbff", gemColor:"#ddeeff",
+   talents:[
+     "尊敬される存在でありたいという強い願望が、どんな壁も乗り越える原動力となり、最後には必ず結果を出します。",
+     "自分の強みを語り、一流の人を口説いていく力を持っています。過去の実績と揺るぎない自信が、同じ志を持つ仲間を自然と引き寄せます。",
+     "表面ではなく、物事の奥にある本質が自然と目に入ります。その鋭い洞察力は、周囲が見えていないものをいち早くキャッチする特別な才能です。"
+   ],
+   love:"恋愛のスタートは「尊敬できるかどうか」です。どれだけ見た目が好みでも、どれだけ優しくされても、心から尊敬できない相手に恋心は芽生えません。逆に言えば、尊敬できる人と出会った瞬間、あなたの恋は静かに、しかし確実に動き始めます。",
+   missions:[
+     "高いプライドと完璧主義はあなたの強みですが、それはゴールではありません。自分の美学と信念を持ちながらも、多様な価値観を受け入れ、人を助ける器を育てていくこと。それが魂の成長テーマです。"
+   ],
+   affirmation:"私は尊敬される存在として輝いている",
+   msgs:["あなたの鋭い洞察力は、周囲が見えていないものをいち早くキャッチする特別な才能。その力を信じてください。","あなたの直感は天からのギフトです。その閃きを信じて動いた時、人生は必ず大きく動き出します。"]},
+
+  // 11〜20 オパール
+  {r:[11,20], name:"オパール", emoji:"✨", color:"#d4af37", glow:"#f5e394", gemColor:"#fffce0",
+   talents:[
+     "興味をそそられたものへ即座に飛び込む瞬発力と行動力。「思い立ったら即行動」のスピード感が、誰よりも早くチャンスを掴むオパールの生まれ持った武器です。",
+     "既存のルールや古い慣習にしばられず、自由な発想で物事を捉える力は最大の武器。その独創的なアイデアが周囲の人を強く惹きつけ、唯一無二の存在感を生み出します。",
+     "どんなものも遊びにつなげる子どものような感性と豊かな想像力が、創造的な仕事において唯一無二の輝きを放ちます。自由な表現の場でその才が最大に花開きます。"
+   ],
+   love:"自由を奪う束縛や干渉が最も苦手なオパールは、自分のペースを尊重してくれるパートナーに深く惹かれます。ほど良い距離感の中で育まれる信頼が、オパールにとって本物の愛の証です。",
+   missions:[
+     "既存の常識にしばられない自由な発想と行動力で、新しい時代の流れを作り出すのがオパールの使命です。あなたのユニークな視点が、周囲の人が気づけなかった可能性の扉を開き続けます。"
+   ],
+   affirmation:"私は自由に生きることで最も美しく輝く",
+   msgs:[
+     "あなたのユニークな視点が、周囲の人が気づけなかった可能性の扉を開き続けます。その自由な感性を信じてください。",
+     "「思い立ったら即行動」のスピード感こそあなたの武器。その直感のまま、新しい扉を開いていってください。"
+   ]},
+
+  // 21〜30 パール
+  {r:[21,30], name:"パール", emoji:"🌸", color:"#d4b090", glow:"#f5d8b8", gemColor:"#fff8f4",
+   talents:[
+     "頭の回転が速く、瞬時に物事のポイントを掴む鋭い知性を持っています。無駄を省いて核心だけを見抜く力は、どんな分野においても圧倒的な強みになります。",
+     "世の中のすべての活動がスムーズに動くための基礎を作る天才です。緻密で完璧な計画を立て、その上に確実に積み上げていく力は、誰にも真似できないパールだけの才能です。",
+     "一つの道を究めるスペシャリストとしての才能が磨かれています。時間をかけて積み上げた専門知識と技術は、誰も追いつけないほどの深みと完成度を持ちます。その職人気質こそがパールの誇るべき才能です。"
+   ],
+   love:"べったりした甘い恋愛より、お互いを尊重し高め合えるさばさばとした関係を好みます。自立した二人が対等に向き合い、深く信頼し合える関係こそがパールの理想のパートナーシップです。",
+   missions:[
+     "パールはこの地球上で、すべての活動の土台となる基礎を作り、世界を支える使命を持って生まれてきました。華やかな舞台に立つ人々の陰で、その舞台を完璧に作り上げるのがパールの役割です。あなたがいるからこそ、世界は確実に動いていきます。"
+   ],
+   affirmation:"私は信頼される存在として静かに輝いている",
+   msgs:[
+     "あなたがいるからこそ、世界は確実に動いていきます。その縁の下の力持ちとしての輝きを誇りにしてください。",
+     "あなたの積み上げてきた専門性は、誰にも真似できない本物の力。その深みをもっと信じてください。"
+   ]},
+
+  // 31〜40 ローズクォーツ
+  {r:[31,40], name:"ローズクォーツ", emoji:"🌹", color:"#e888aa", glow:"#ff88cc", gemColor:"#ffe0e8",
+   talents:[
+     "自分のためより誰かのためと思った瞬間、信じられないほどのエネルギーが湧いてくるのがローズクォーツです。愛する人の笑顔が、あなたの人生最大の原動力になっています。",
+     "生まれながらに愛情深く、相手の痛みや悲しみを自分のことのように感じ取れる才能を持っています。その温かさは意識しなくても自然と溢れ出し、周囲の人に安心感と癒しをもたらします。",
+     "未完成なものや可能性を秘めた人を愛おしく思い、その才能を引き出すことに喜びを感じます。教え、育て、応援することで相手が成長していく姿が、あなたの魂を深く満たします。"
+   ],
+   love:"恋愛で最も重視するのは「愛情深いかどうか」です。温かい心を持ち、自分の気持ちに共感してくれる人に自然と惹かれていきます。見た目やステータスより、その人の心の温かさがあなたの恋のスイッチを入れます。",
+   missions:[
+     "他の誰よりも人を愛せるローズクォーツですが、最大の課題は自分自身を愛することです。いつも誰かのために自分を後回しにしてきたあなたへ。自分を満たすことが、より深く人を愛する力につながります。自分への愛がローズクォーツの使命を開花させる鍵です。"
+   ],
+   affirmation:"私はありのままで愛され必要とされている",
+   msgs:[
+     "あなたの優しさは本物の力です。自分を満たすことが、より深く人を愛する力につながっていきます。",
+     "愛する人の笑顔のために動けるあなたの愛情は、この世界で最も美しい才能のひとつです。"
+   ]},
+
+  // 41〜50 アメジスト
+  {r:[41,50], name:"アメジスト", emoji:"💜", color:"#aa66ee", glow:"#cc88ff", gemColor:"#ece0f8",
+   talents:[
+     "強い忍耐力を持って生まれてきました。自分が我慢していることすら気づかないほど、忍耐が自然体として身についています。",
+     "性格や考え方の違う人それぞれの長所を見抜き、最適な場所に活かす卓越した人を見る目を持っています。その才能が組織やコミュニティを内側から強くしていく力になっています。",
+     "無駄遣いを好まず目標に向かって着実にお金を積み上げる堅実な金銭感覚が磨かれています。年を重ねるほど貯金が増えていく運を持ち、経済的な安定が人生の大きな安心感をもたらします。"
+   ],
+   love:"愛すると決めた相手には強い独占欲が生まれます。嫉妬を表に出さず静かに抑えながらも、相手を深く愛し続けるその一途さがアメジストの恋愛の最大の魅力です。",
+   missions:[
+     "他者からの評価を求めて生きてきたアメジストが、その執着を手放した時に本当の使命が開きます。人に認められるためではなく、自分の魂が喜ぶために生きる時、アメジストの持つ魔法の力が最大限に発揮されます。"
+   ],
+   affirmation:"私が意識することは必ず現実になる",
+   msgs:[
+     "人に認められるためではなく、自分の魂が喜ぶために生きる時、あなたの中の魔法の力が最大限に発揮されます。",
+     "あなたの忍耐力と人を見る目は、本物の財産です。その力で組織や周囲を内側から輝かせてください。"
+   ]},
+
+  // 51〜60 ルビー
+  {r:[51,60], name:"ルビー", emoji:"❤️", color:"#ff6666", glow:"#ff9999", gemColor:"#ffe8e8",
+   talents:[
+     "物事のメリットとデメリットを瞬時に判断できる鋭いビジネス感覚を持っています。チャンスを嗅ぎ分けるアンテナが常に張られていて、勝ち目のある勝負を見極める力がルビーの才能の核心です。",
+     "コツコツより、できる人と組んで一気に結果を出すのがルビーの成功スタイルです。自分にないものを持つ人と繋がり、お互いの強みを活かして大きな成果を生み出す力が磨かれています。",
+     "難しく考えすぎず、感じたままにシンプルに動ける時、ルビーは最大の力を発揮します。直感と行動力を信じて動いた時こそ、成功への最短距離を歩んでいます。"
+   ],
+   love:"相手から愛情やステータス、満足感を受け取ることで完成します。与えるより受け取ることに喜びを感じる恋愛スタイルですが、その分相手を喜ばせる術も天才的に持っています。",
+   missions:[
+     "人の力を借りて大きな成功を掴むルビーにとって、感謝こそが使命を全うする鍵です。周囲への感謝を忘れず、関わる人すべてを大切にすることで、ルビーの運命は大きく花開きます。感謝の連鎖が世界をより豊かにしていくことがあなたの使命です。"
+   ],
+   affirmation:"私の直感はいつも最高のチャンスを見抜いている",
+   msgs:[
+     "あなたの直感と行動力が最大の武器です。感じたままシンプルに動いた時こそ、成功への最短距離を歩んでいます。",
+     "感謝の連鎖があなたの運命を大きく花開かせます。関わるすべての人を大切にする姿が、さらに大きな縁を引き寄せます。"
+   ]},
+];
+
+function getType(h){return TYPES.find(t=>h>=t.r[0]&&h<=t.r[1]);}
+
+// 星数計算：基数（月別）＋ 日にち、60を超えたら-60、0以下なら+60
+function calcHoshi(y,m,d){
+  const row=TABLE_A[y];
+  if(!row) return null;
+  const k=row[m-1];
+  if(k===undefined) return null;
+  let h=k+d;
+  if(h>60) h-=60;
+  if(h<=0) h+=60;
+  return h;
+}
+function getType2(y){return y%2===0?"プラス":"マイナス";}
+
+// 干支判定（西暦→干支）※2020年=子年を基準
+const ETOS=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+function getEto(y){ return ETOS[(y-2020+1200)%12]; }
+
+// ダイアモンド判定
+// タイプ名 → {プラス干支, マイナス干支} の対応
+const DIAMOND_ETO={
+  'ローズクォーツ': {'プラス':'辰', 'マイナス':'巳'},
+  'サファイア':     {'プラス':'戌', 'マイナス':'亥'},
+  'ルビー':         {'プラス':'子', 'マイナス':'丑'},
+  'パール':         {'プラス':'午', 'マイナス':'未'},
+  'オパール':       {'プラス':'申', 'マイナス':'酉'},
+  'アメジスト':     {'プラス':'寅', 'マイナス':'卯'},
+};
+function isDiamond(typeName, type2, y){
+  const map = DIAMOND_ETO[typeName];
+  if(!map) return false;
+  const myEto = getEto(y);
+  return myEto === map[type2];
+}
+
+function gemSVG(glow,color,size,anim){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" style="filter:drop-shadow(0 0 14px ${glow}) drop-shadow(0 0 28px ${glow}66);animation:${anim}">
+    <polygon points="40,6 68,22 68,58 40,74 12,58 12,22" fill="none" stroke="${glow}" stroke-width="1" opacity="0.5"/>
+    <polygon points="40,16 60,27 60,53 40,64 20,53 20,27" fill="${color}" stroke="${glow}" stroke-width="0.8"/>
+    <polygon points="40,16 60,27 40,40" fill="${glow}" opacity="0.45"/>
+    <polygon points="40,16 20,27 40,40" fill="white" opacity="0.2"/>
+    <polygon points="60,27 60,53 40,40" fill="${glow}" opacity="0.25"/>
+    <polygon points="20,27 20,53 40,40" fill="white" opacity="0.12"/>
+    <polygon points="40,64 60,53 40,40" fill="${glow}" opacity="0.18"/>
+    <polygon points="40,64 20,53 40,40" fill="${glow}" opacity="0.12"/>
+    <circle cx="30" cy="24" r="2" fill="white" opacity="0.7"/>
+  </svg>`;
+}
+
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');
+    const s=Math.random()*1.5+0.5,dl=Math.random()*3,du=Math.random()*3+2;
+    d.style.cssText=`position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;border-radius:50%;background:#d4af37;animation:starPulse ${du}s ease-in-out infinite ${dl}s`;
+    c.appendChild(d);
+  }
+  document.getElementById('intro-gem').innerHTML=gemSVG('#aa66ee','#ece0f8',80,'gemFloat 4s ease-in-out infinite');
+  document.getElementById('loading-gem').innerHTML=gemSVG('#aa66ee','#ece0f8',80,'gemFloat 4s ease-in-out infinite');
+})();
+
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step-'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+const loadMsgs=["✦ 原石を探しています...","✦ 宝石の輝きを読み取り中...","✦ あなたの才能を発掘中...","✦ 鑑定書を仕上げています..."];
+
+function startReading(){
+  const name=document.getElementById('inp-name').value.trim();
+  const y=parseInt(document.getElementById('inp-year').value);
+  const m=parseInt(document.getElementById('inp-month').value);
+  const d=parseInt(document.getElementById('inp-day').value);
+  const errEl=document.getElementById('form-error');
+  errEl.style.display='none';
+  if(!name||!y||!m||!d){errEl.textContent='すべて入力してください';errEl.style.display='block';return;}
+  if(!TABLE_A[y]){errEl.textContent=y+'年は対応表にありません（1924〜2025年）';errEl.style.display='block';return;}
+  const hoshi=calcHoshi(y,m,d);
+  if(!hoshi){errEl.textContent='計算できませんでした';errEl.style.display='block';return;}
+  const type=getType(hoshi);
+  const type2=getType2(y);
+  const diamond=isDiamond(type.name, type2, y);
+  showStep('loading');
+  let i=0;
+  const iv=setInterval(()=>{i=(i+1)%loadMsgs.length;document.getElementById('load-msg').textContent=loadMsgs[i];},1200);
+  setTimeout(()=>{clearInterval(iv);renderResult({hoshi,type,type2,name,diamond,year:y});showStep('result');},3500);
+}
+
+// ダイアモンドSVG
+function diamondSVG(size,anim){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" style="filter:drop-shadow(0 0 16px #b8e0ff) drop-shadow(0 0 32px #80c8ff88);animation:${anim}">
+    <polygon points="40,4 72,26 72,54 40,76 8,54 8,26" fill="none" stroke="#c8eaff" stroke-width="0.8" opacity="0.4"/>
+    <polygon points="40,14 64,30 64,50 40,66 16,50 16,30" fill="#d8f0ff" stroke="#a0d8ff" stroke-width="0.8" opacity="0.9"/>
+    <polygon points="40,14 64,30 40,42" fill="#ffffff" opacity="0.55"/>
+    <polygon points="40,14 16,30 40,42" fill="#b0d8f8" opacity="0.35"/>
+    <polygon points="64,30 64,50 40,42" fill="#a0ccee" opacity="0.3"/>
+    <polygon points="16,30 16,50 40,42" fill="#ffffff" opacity="0.18"/>
+    <polygon points="40,66 64,50 40,42" fill="#c0e8ff" opacity="0.22"/>
+    <polygon points="40,66 16,50 40,42" fill="#a8d4f0" opacity="0.15"/>
+    <circle cx="32" cy="26" r="2.5" fill="white" opacity="0.85"/>
+    <circle cx="48" cy="20" r="1.5" fill="white" opacity="0.6"/>
+  </svg>`;
+}
+
+function renderResult(r){
+  const t=r.type;
+  const msg=t.msgs[Math.floor(Math.random()*t.msgs.length)];
+  const talentHTML=t.talents.map(ta=>`<li>${ta}</li>`).join('');
+  const missionHTML=t.missions.map((ms,i)=>`<p style="font-size:12px;color:#e0d4f0;line-height:1.9;margin:0 0 8px;padding-left:14px;border-left:2px solid ${t.glow}66">
+    <span style="color:${t.color};font-size:10px;font-weight:700">◆${i+1}</span>　${ms}</p>`).join('');
+
+  // ── ダイアモンド専用画面 ──────────────────────────
+  if(r.diamond){
+    const jTalents=[
+      "2つの星の特性を同時に持つ、この世界でもっとも希少な魂の持ち主です。相反する才能が一つに宿り、どんな場面でも光を放つことができます。",
+      "ダイアモンドのように、どんな圧力の下でも形を変えず、磨かれるほどに輝きを増す強さがあります。逆境こそが、あなたの本当の価値を引き出します。",
+      "普通の人が選べないような「両方」を選べる力があります。二項対立を超えて、より高い次元で物事を統合する特別な知性と感性を持っています。"
+    ];
+    const jLove="恋愛においても、二つの顔を持っています。情熱的でありながら冷静、献身的でありながら自立している。その複雑さが、出会う人を深く惹きつける最大の魅力です。あなたを本当に理解してくれる相手は、その深さに感動し、離れられなくなります。";
+    const jMission="2つの星の使命を同時に担うあなたは、この時代に必要な「橋渡し役」として生まれてきました。対立するものを繋ぎ、分断を癒し、新しい可能性を切り拓くこと。あなたの存在そのものが、世界をより豊かにする使命です。";
+    const jAffirmation="私は2つの輝きを持つダイアモンドの魂である";
+    const jMsg=["あなたは選ばれた魂です。2つの星が一つに宿るその輝きは、この世界でとても稀なもの。その特別さをどうか誇りにしてください。","ダイアモンドが圧力の中で生まれるように、あなたも経験してきた全てが、今のあなたの輝きを作っています。"];
+    const jm=jMsg[Math.floor(Math.random()*jMsg.length)];
+    const jTalentHTML=jTalents.map(ta=>`<li>${ta}</li>`).join('');
+
+    document.getElementById('result-content').innerHTML=`
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:8px;letter-spacing:5px;color:#6090b0;margin-bottom:10px">JEWERIE 鑑定書</div>
+        <div style="margin:0 auto 16px;position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(160,210,255,0.3),transparent 70%);animation:glowPulse 3s ease-in-out infinite"></div>
+          <div style="position:absolute;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.1),transparent 70%);animation:glowPulse 3s ease-in-out infinite 1.5s"></div>
+          ${diamondSVG(80,'gemFloat 4s ease-in-out infinite')}
+        </div>
+        <div style="font-size:10px;color:#6090b0;letter-spacing:3px;margin-bottom:6px">${t.emoji} ${t.name} ×</div>
+        <h2 style="font-size:30px;font-family:'Cormorant Garamond',serif;margin:0 0 4px;letter-spacing:4px;background:linear-gradient(90deg,#a0d8ff,#ffffff,#c8f0ff,#ffffff,#a0d8ff);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite">💎 ダイアモンド</h2>
+        <div style="font-size:11px;color:#7090aa;margin-bottom:4px;letter-spacing:2px">DIAMOND TYPE</div>
+        <div style="display:inline-block;background:rgba(160,210,255,0.08);border:1px solid rgba(160,210,255,0.3);border-radius:20px;padding:4px 16px;margin-top:4px">
+          <span style="font-size:10px;color:#88bbdd">2つの星の輝きを持つ、選ばれし魂</span>
+        </div>
+      </div>
+
+      <div class="divider"><span style="color:rgba(160,210,255,0.4)">◈</span></div>
+
+      <div class="sc" style="border-left:2px solid #88ccff">
+        <div style="font-size:10px;color:#88ccff;font-weight:700;margin-bottom:10px;letter-spacing:2px">✦ あなたの才能</div>
+        <ul class="talent-list">${jTalentHTML}</ul>
+      </div>
+
+      <div class="divider"><span style="color:rgba(160,210,255,0.4)">◈</span></div>
+
+      <div class="sc" style="border-left:2px solid #e888aa">
+        <div style="font-size:10px;color:#e888aa;font-weight:700;margin-bottom:8px;letter-spacing:2px">♡ 恋愛</div>
+        <p style="font-size:12px;color:#c0b0d0;margin:0;line-height:1.9">${jLove}</p>
+      </div>
+
+      <div class="divider"><span style="color:rgba(160,210,255,0.4)">◈</span></div>
+
+      <div style="background:linear-gradient(135deg,rgba(160,210,255,0.06),transparent);border:1px solid rgba(160,210,255,0.18);border-radius:12px;padding:16px;margin-bottom:10px">
+        <div style="font-size:10px;color:#88ccff;font-weight:700;margin-bottom:10px;letter-spacing:2px">◈ あなたの使命</div>
+        <p style="font-size:12px;color:#e0d4f0;line-height:1.9;margin:0;padding-left:14px;border-left:2px solid rgba(160,210,255,0.3)">
+          <span style="color:#88ccff;font-size:10px;font-weight:700">◆1</span>　${jMission}</p>
+      </div>
+
+      <div style="text-align:center;padding:14px;background:rgba(255,255,255,0.02);border-radius:12px;border:1px dashed rgba(160,210,255,0.25);margin-bottom:10px">
+        <div style="font-size:9px;letter-spacing:4px;color:#6090b0;margin-bottom:7px">DAILY AFFIRMATION</div>
+        <p style="font-size:13px;margin:0;font-style:italic;background:linear-gradient(90deg,#a0d8ff,#ffffff,#a0d8ff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite">「${jAffirmation}」</p>
+      </div>
+
+      <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.02);border-radius:12px;margin-bottom:16px">
+        <div style="font-size:9px;letter-spacing:4px;color:#6090b0;margin-bottom:10px">✉ ${r.name}さんへ りえより</div>
+        <p style="font-size:12px;color:#e8e0f8;margin:0;line-height:2.2;font-style:italic">${jm}</p>
+      </div>
+
+      <div class="divider"><span style="color:rgba(160,210,255,0.4)">◈</span></div>
+
+      <div style="background:linear-gradient(135deg,rgba(160,210,255,0.12),rgba(160,210,255,0.03));border:1px solid rgba(160,210,255,0.5);border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:16px">
+        <div style="font-size:9px;letter-spacing:3px;color:#88aacc;margin-bottom:8px">✦ PREMIUM READING ✦</div>
+        <p style="font-size:12px;color:#e0d4f0;line-height:1.9;margin:0 0 16px">
+          ダイアモンドとして生まれたあなたへ。<br>
+          <span style="color:#a0d8ff;font-weight:700">2つの星の才能をさらに深く</span>紐解く<br>
+          完全鑑定書をりえがお届けします。
+        </p>
+        <a href="https://lin.ee/hBZ673j" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#5090c0,#90c8f0,#5090c0);background-size:200% auto;border-radius:28px;padding:12px 32px;color:#ffffff;font-size:13px;font-weight:700;letter-spacing:2px;text-decoration:none;box-shadow:0 4px 20px rgba(120,180,255,0.5);animation:shimmer 2.5s linear infinite">
+          💎 完全版を受け取る
+        </a>
+        
+      </div>
+
+      <div style="text-align:center">
+        <button class="btn-ghost" onclick="resetForm()">← もう一度鑑定する</button>
+      </div>
+      <div style="text-align:center;margin-top:20px;font-size:9px;color:#223344;letter-spacing:2px">JEWERIE © 2025 — りえ｜スピリチュアル霊視鑑定士</div>
+    `;
+    return;
+  }
+
+  // ── 通常画面 ─────────────────────────────────
+  document.getElementById('result-content').innerHTML=`
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:8px;letter-spacing:5px;color:#806030;margin-bottom:10px">JEWERIE 鑑定書</div>
+      <div style="margin:0 auto 14px;position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center">
+        <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,${t.glow}44,transparent 70%);animation:glowPulse 3s ease-in-out infinite"></div>
+        ${gemSVG(t.glow,t.gemColor,80,'gemFloat 4s ease-in-out infinite')}
+      </div>
+      <h2 class="gold-text" style="font-size:26px;font-family:'Cormorant Garamond',serif;margin:0 0 4px;letter-spacing:2px">${t.emoji} ${t.name}</h2>
+      <div style="font-size:11px;color:#9080a0;margin-bottom:4px">あなたの守護石</div>
+    </div>
+
+    <div class="divider"><span style="color:rgba(212,175,55,0.4)">◈</span></div>
+
+    <div class="sc" style="border-left:2px solid ${t.color}">
+      <div style="font-size:10px;color:${t.color};font-weight:700;margin-bottom:10px;letter-spacing:2px">✦ あなたの才能</div>
+      <ul class="talent-list">${talentHTML}</ul>
+    </div>
+
+    <div class="divider"><span style="color:rgba(212,175,55,0.4)">◈</span></div>
+
+    <div class="sc" style="border-left:2px solid #e888aa">
+      <div style="font-size:10px;color:#e888aa;font-weight:700;margin-bottom:8px;letter-spacing:2px">♡ 恋愛</div>
+      <p style="font-size:12px;color:#c0b0d0;margin:0;line-height:1.9">${t.love}</p>
+    </div>
+
+    <div class="divider"><span style="color:rgba(212,175,55,0.4)">◈</span></div>
+
+    <div style="background:linear-gradient(135deg,${t.glow}10,transparent);border:1px solid ${t.glow}22;border-radius:12px;padding:16px;margin-bottom:10px">
+      <div style="font-size:10px;color:${t.color};font-weight:700;margin-bottom:10px;letter-spacing:2px">◈ あなたの使命</div>
+      ${missionHTML}
+    </div>
+
+    <div style="text-align:center;padding:14px;background:rgba(255,255,255,0.02);border-radius:12px;border:1px dashed rgba(212,175,55,0.2);margin-bottom:10px">
+      <div style="font-size:9px;letter-spacing:4px;color:#806030;margin-bottom:7px">DAILY AFFIRMATION</div>
+      <p class="gold-text" style="font-size:13px;margin:0;font-style:italic">「${t.affirmation}」</p>
+    </div>
+
+    <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.02);border-radius:12px;margin-bottom:16px">
+      <div style="font-size:9px;letter-spacing:4px;color:#806030;margin-bottom:10px">✉ ${r.name}さんへ りえより</div>
+      <p style="font-size:12px;color:#e8e0f8;margin:0;line-height:2.2;font-style:italic">${msg}</p>
+    </div>
+
+    <div class="divider"><span style="color:rgba(212,175,55,0.4)">◈</span></div>
+
+    <div style="background:linear-gradient(135deg,rgba(212,175,55,0.1),rgba(212,175,55,0.03));border:1px solid rgba(212,175,55,0.4);border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:16px">
+      <div style="font-size:9px;letter-spacing:3px;color:#a08040;margin-bottom:8px">✦ PREMIUM READING ✦</div>
+      <p style="font-size:12px;color:#e0d4f0;line-height:1.9;margin:0 0 16px">
+        この鑑定は<span style="color:#f0d060;font-weight:700">無料版の一部</span>です。<br>
+        霊視・タロット・完全鑑定書で<br>
+        <strong style="color:#f0d060">${r.name}さんの人生をさらに深く</strong>発掘します。
+      </p>
+      <a href="https://lin.ee/hBZ673j" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#c8941a,#e8c830,#c8941a);background-size:200% auto;border-radius:28px;padding:12px 32px;color:#0a0a0f;font-size:13px;font-weight:700;letter-spacing:2px;text-decoration:none;box-shadow:0 4px 20px rgba(212,175,55,0.4);animation:shimmer 2.5s linear infinite">
+        💎 完全版を受け取る
+      </a>
+      
+    </div>
+
+    <div style="text-align:center">
+      <button class="btn-ghost" onclick="resetForm()">← もう一度鑑定する</button>
+    </div>
+    <div style="text-align:center;margin-top:20px;font-size:9px;color:#332233;letter-spacing:2px">JEWERIE © 2025 — りえ｜スピリチュアル霊視鑑定士</div>
+  `;
+}
+
+function resetForm(){
+  ['inp-name','inp-year','inp-month','inp-day'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('form-error').style.display='none';
+  showStep('form');
+}
+</script>
+</body>
+</html>
